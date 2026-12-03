@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 여행 도구함</title>
+<meta name="description" content="날씨, 길찾기, 경복궁 탐방 앱을 한 곳에서 열어 보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --ink: #121c26;
+    --muted: #55626f;
+    --line: #d7dce2;
+
+    /* 서울 지하철 노선색에서 가져온 세 가지 색 */
+    --weather: #0a7fb5;
+    --route: #0b8a45;
+    --palace: #c75a0a;
+
+    --display: "Black Han Sans", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --body: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10161d;
+      --surface: #18212b;
+      --ink: #eef2f6;
+      --muted: #a2afbc;
+      --line: #2b3744;
+
+      --weather: #3fb6e6;
+      --route: #3fc77f;
+      --palace: #f0954a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.6;
+    display: flex;
+    justify-content: center;
+    padding: clamp(28px, 7vw, 88px) clamp(18px, 5vw, 40px);
+  }
+
+  .page { width: 100%; max-width: 760px; }
+
+  header { margin-bottom: clamp(28px, 5vw, 48px); }
+
+  h1 {
+    margin: 0 0 14px;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(44px, 11vw, 84px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    margin: 0;
+    max-width: 30em;
+    font-size: clamp(16px, 2.4vw, 19px);
+    color: var(--muted);
+  }
+
+  ul.lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+
+  a.line {
+    --c: var(--weather);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: clamp(14px, 3vw, 24px);
+    padding: clamp(18px, 3vw, 26px) clamp(16px, 3vw, 28px) clamp(18px, 3vw, 26px) clamp(20px, 3.4vw, 32px);
+    background: var(--surface);
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-left: 12px solid var(--c);
+    border-radius: 4px 18px 18px 4px;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+
+  a.line:hover { background: color-mix(in srgb, var(--c) 9%, var(--surface)); border-color: var(--c); }
+  a.line:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+
+  .line.weather { --c: var(--weather); }
+  .line.route   { --c: var(--route); }
+  .line.palace  { --c: var(--palace); }
+
+  .badge {
+    width: clamp(52px, 9vw, 68px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c);
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .badge svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (prefers-color-scheme: dark) {
+    .badge { color: #10161d; }
+  }
+
+  .text h2 {
+    margin: 0 0 4px;
+    font-size: clamp(20px, 3.6vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .text p {
+    margin: 0;
+    font-size: clamp(14px, 2.1vw, 15.5px);
+    color: var(--muted);
+    word-break: keep-all;
+  }
+
+  .open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+  a.line:hover .open svg { transform: translateX(4px); }
+
+  @media (max-width: 520px) {
+    a.line { grid-template-columns: auto 1fr; row-gap: 12px; }
+    .open { grid-column: 1 / -1; justify-self: end; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.line, .open svg { transition: none; }
+    a.line:hover .open svg { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>서울 여행 도구함</h1>
+      <p>날씨를 확인하고, 길을 찾고, 경복궁을 둘러보세요. 아래에서 열 앱을 고르면 됩니다.</p>
+    </header>
+
+    <ul class="lines">
+      <li>
+        <a class="line weather" href="./weather_step06/weather-app-integrated.html">
+          <span class="badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+          </span>
+          <span class="text">
+            <h2>지역별 날씨</h2>
+            <p>지역을 검색해 현재 날씨와 24시간 기온 그래프, 시간별·7일 예보를 확인합니다.</p>
+          </span>
+          <span class="open">열기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a class="line route" href="./Seoul_GoogleMaps_GPS_Navigation.html/Seoul_GoogleMaps_GPS_Navigation.html">
+          <span class="badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.8"/></svg>
+          </span>
+          <span class="text">
+            <h2>서울 길찾기</h2>
+            <p>출발지와 도착지를 입력해 경로를 찾습니다. 현재 위치(GPS)와 Google Maps를 함께 씁니다.</p>
+          </span>
+          <span class="open">열기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </a>
+      </li>
+
+      <li>
+        <a class="line palace" href="./경복궁앱/gyeongbokgung.html">
+          <span class="badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M2.5 9.5c4.5-.5 7-2.8 9.5-6 2.5 3.2 5 5.5 9.5 6"/><path d="M5 10v9M19 10v9M9.5 19v-6h5v6M2.5 19h19"/></svg>
+          </span>
+          <span class="text">
+            <h2>경복궁 문화유산 탐방</h2>
+            <p>궁궐 소개와 영상, 테마 음악, 사진 갤러리로 경복궁을 둘러봅니다.</p>
+          </span>
+          <span class="open">열기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>
